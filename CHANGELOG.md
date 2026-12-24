@@ -1,3 +1,10 @@
+## [1.59.1](https://github.com/WatWowMap/ReactMap/compare/v1.59.0...v1.59.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **locales:** only serve known locales ([8d86be2](https://github.com/WatWowMap/ReactMap/commit/8d86be243a685a74fee883549966f1114b91e3d8))
+
 # [1.59.0](https://github.com/WatWowMap/ReactMap/compare/v1.58.2...v1.59.0) (2026-11-19)
 
 

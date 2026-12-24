@@ -6,7 +6,7 @@ const { GraphQLJSON } = require('graphql-type-json')
 const { S2LatLng, S2RegionCoverer, S2LatLngRect } = require('nodes2ts')
 
 const config = require('@rm/config')
-const { missing, readAndParseJson } = require('@rm/locales')
+const { locales, missing, readAndParseJson } = require('@rm/locales')
 
 const { buildDefaultFilters } = require('../filters/builder/base')
 const { filterComponents } = require('../utils/filterComponents')
@@ -231,14 +231,14 @@ const resolvers = {
       return {}
     },
     locales: async (_, { locale }) => {
+      // the locale becomes a file path, so only known ones may be read
+      if (!locales.includes(locale)) return null
       const missingLocales = await missing(`${locale}.json`)
-      return locale
-        ? {
-            missing: Object.keys(missingLocales),
-            human: await readAndParseJson(`${locale}.json`, true),
-            ai: await readAndParseJson(`${locale}.json`, false),
-          }
-        : { missing: null, human: null, ai: null }
+      return {
+        missing: Object.keys(missingLocales),
+        human: await readAndParseJson(`${locale}.json`, true),
+        ai: await readAndParseJson(`${locale}.json`, false),
+      }
     },
     motdCheck: (_, { clientIndex }, { req, perms }) => {
       const motd = config.getMapConfig(req).messageOfTheDay
