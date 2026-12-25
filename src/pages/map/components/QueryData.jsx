@@ -168,7 +168,10 @@ function QueryData({ category, timeout }) {
     }
   }, [filters, userSettings, category, onlyAreas, manualId, normalizedCategory])
 
-  const initial = React.useMemo(() => buildVariables(), [buildVariables])
+  const initial = React.useMemo(
+    () => (active ? buildVariables() : undefined),
+    [active, buildVariables],
+  )
   const { data, previousData, error, refetch } = useQuery(
     Query[category](filters),
     {
@@ -196,6 +199,7 @@ function QueryData({ category, timeout }) {
 
   React.useEffect(() => {
     const refetchData = () => {
+      if (!useMemory.getState().active) return
       if (category !== 'scanAreas') {
         timeout.current.doRefetch(buildVariables())
       }
