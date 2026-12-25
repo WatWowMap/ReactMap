@@ -1,3 +1,10 @@
+## [1.59.2](https://github.com/WatWowMap/ReactMap/compare/v1.59.1...v1.59.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **map:** prevent inactive layers from restarting polling ([#1280](https://github.com/WatWowMap/ReactMap/issues/1280)) ([a5ee7de](https://github.com/WatWowMap/ReactMap/commit/a5ee7de6b551d18a8a3f429ae1c5732ec7ece7e5))
+
 ## [1.59.1](https://github.com/WatWowMap/ReactMap/compare/v1.59.0...v1.59.1) (2026-12-24)
 
 
