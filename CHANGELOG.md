@@ -1,3 +1,10 @@
+# [1.60.0](https://github.com/WatWowMap/ReactMap/compare/v1.59.2...v1.60.0) (2026-12-30)
+
+
+### Features
+
+* **config:** turn off power-ups with without_ar ([8822a2c](https://github.com/WatWowMap/ReactMap/commit/8822a2c4fddf0a34d22be626c61a1607a192a503))
+
 ## [1.59.2](https://github.com/WatWowMap/ReactMap/compare/v1.59.1...v1.59.2) (2026-12-25)
 
 
