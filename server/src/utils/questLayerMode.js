@@ -11,6 +11,14 @@ const QUEST_LAYER_MODES = new Set([
   QUEST_LAYER_MODE_WITHOUT_AR,
 ])
 
+/** Fort columns that only matter while AR scanning is enabled. */
+const AR_SCAN_FIELDS = /** @type {const} */ ([
+  'ar_scan_eligible',
+  'power_up_points',
+  'power_up_level',
+  'power_up_end_timestamp',
+])
+
 /**
  * @param {unknown} mode
  * @returns {'dual' | 'with_ar' | 'without_ar'}
@@ -35,6 +43,16 @@ function getQuestLayerMode(mapConfig = config.getSafe('map')) {
  */
 function isDualQuestLayerMode(mode = getQuestLayerMode()) {
   return mode === QUEST_LAYER_MODE_DUAL
+}
+
+/**
+ * Forts are powered up by AR scans, so `without_ar` turns off power-ups too.
+ *
+ * @param {'dual' | 'with_ar' | 'without_ar'} [mode]
+ * @returns {boolean}
+ */
+function isArScanningEnabled(mode = getQuestLayerMode()) {
+  return mode !== QUEST_LAYER_MODE_WITHOUT_AR
 }
 
 /**
@@ -66,10 +84,12 @@ function resolveQuestLayerSelection(
 }
 
 module.exports = {
+  AR_SCAN_FIELDS,
   QUEST_LAYER_MODE_DUAL,
   QUEST_LAYER_MODE_WITH_AR,
   QUEST_LAYER_MODE_WITHOUT_AR,
   getQuestLayerMode,
+  isArScanningEnabled,
   isDualQuestLayerMode,
   normalizeQuestLayerMode,
   resolveQuestLayerSelection,
