@@ -14,7 +14,11 @@ const {
   applyManualIdFilter,
   normalizeManualId,
 } = require('../utils/manualFilter')
-const { isDualQuestLayerMode } = require('../utils/questLayerMode')
+const {
+  AR_SCAN_FIELDS,
+  isArScanningEnabled,
+  isDualQuestLayerMode,
+} = require('../utils/questLayerMode')
 const {
   evalScannerQuery,
   describeScannerResponse,
@@ -39,16 +43,12 @@ const coreFields = [
 const gymFields = [
   'available_slots',
   'ex_raid_eligible',
-  'ar_scan_eligible',
   'team_id',
   'in_battle',
   'guarding_pokemon_id',
   'guarding_pokemon_display',
   'defenders',
   'total_cp',
-  'power_up_points',
-  'power_up_level',
-  'power_up_end_timestamp',
 ]
 
 const raidFields = [
@@ -135,7 +135,6 @@ class Gym extends Model {
       gymBadges,
     } = perms
     const {
-      onlyLevels,
       onlyAllGyms,
       onlyRaids,
       onlyExEligible,
@@ -148,6 +147,9 @@ class Gym extends Model {
       onlyManualId,
     } = args.filters
     const effectiveOnlyArEligible = isDualQuestLayerMode() && onlyArEligible
+    const arScanningEnabled = isArScanningEnabled()
+    // Clients may still have a level saved from when the selector was available
+    const onlyLevels = arScanningEnabled ? args.filters.onlyLevels : 'all'
     const ts = Math.floor(Date.now() / 1000)
     const query = this.query()
     const { queryLimits, gymValidDataLimit, hideOldGyms } =
@@ -398,6 +400,9 @@ class Gym extends Model {
           }
           if (gym.updated > ts - gymValidDataLimit * 86400) {
             gymFields.forEach((field) => (newGym[field] = gym[field]))
+            if (arScanningEnabled) {
+              AR_SCAN_FIELDS.forEach((field) => (newGym[field] = gym[field]))
+            }
           }
           if (
             typeof gym.guarding_pokemon_display === 'string' &&

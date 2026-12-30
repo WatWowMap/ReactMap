@@ -253,10 +253,22 @@ const applyMutations = (config) => {
       )
     // Create multiDomain Objects
     config.multiDomainsObj = Object.fromEntries(
-      config.multiDomains.map((d) => [
-        d.domain.replaceAll('.', '_'),
-        mergeMapConfig(d),
-      ]),
+      config.multiDomains.map((d) => {
+        const merged = mergeMapConfig(d)
+        // The scanner models read this without a request, so it is global only
+        const { questLayerMode } = config.map.misc
+        if (
+          firstRun &&
+          d.misc?.questLayerMode &&
+          d.misc.questLayerMode !== questLayerMode
+        )
+          log.warn(
+            TAGS.config,
+            `Ignoring questLayerMode: ${d.misc.questLayerMode} for ${d.domain}, it can only be set globally and is currently '${questLayerMode}'.`,
+          )
+        merged.misc.questLayerMode = questLayerMode
+        return [d.domain.replaceAll('.', '_'), merged]
+      }),
     )
   } else {
     config.multiDomainsObj = {}

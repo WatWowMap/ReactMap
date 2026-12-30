@@ -36,6 +36,8 @@ const { describeDnfNarrowing } = require('../filters/fort/describeDnfNarrowing')
 const { state } = require('../services/state')
 const { golbatCapabilities } = require('../services/GolbatCapabilities')
 const {
+  AR_SCAN_FIELDS,
+  isArScanningEnabled,
   isDualQuestLayerMode,
   resolveQuestLayerSelection,
 } = require('../utils/questLayerMode')
@@ -341,6 +343,9 @@ class Pokestop extends Model {
       ),
       onlyArEligible: Boolean(pokestopPerms && args.filters?.onlyArEligible),
     }
+    const arScanningEnabled = isArScanningEnabled()
+    // Clients may still have a level saved from when the selector was available
+    if (!arScanningEnabled) filters.onlyLevels = 'all'
     const {
       onlyLevels = 'all',
       onlyLures,
@@ -980,6 +985,7 @@ class Pokestop extends Model {
             effectiveOnlyArEligible,
             memQuestLayer,
             queryLimits.pokestops,
+            arScanningEnabled,
           )
           log.info(
             TAGS.pokestops,
@@ -1019,6 +1025,7 @@ class Pokestop extends Model {
       effectiveOnlyArEligible,
       effectiveQuestLayer,
       queryLimits.pokestops,
+      arScanningEnabled,
     )
     return finalResults
   }
@@ -1140,6 +1147,7 @@ class Pokestop extends Model {
     effectiveOnlyArEligible,
     effectiveQuestLayer,
     resultLimit,
+    arScanningEnabled,
   ) {
     const filteredResults = []
     const enabledRocketPokemonSpecies = getEnabledRocketPokemonSpecies(filters)
@@ -1173,13 +1181,8 @@ class Pokestop extends Model {
         'updated',
       ])
 
-      if (perms.pokestops) {
-        this.fieldAssigner(filtered, pokestop, [
-          'ar_scan_eligible',
-          'power_up_points',
-          'power_up_level',
-          'power_up_end_timestamp',
-        ])
+      if (perms.pokestops && arScanningEnabled) {
+        this.fieldAssigner(filtered, pokestop, AR_SCAN_FIELDS)
       }
       if (
         perms.eventStops &&
